@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Página Principal</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 80px;
+        }
+        h1 {
+            margin-bottom: 40px;
+        }
+        .btn {
+            display: block;
+            margin: 15px auto;
+            padding: 15px 30px;
+            font-size: 18px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 250px;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Gestión de ATMs</h1>
+
+    <button class="btn" onclick="window.location.href='/abm'">ABM de ATM</button>
+    <button class="btn" onclick="window.location.href='/reserva'">Reserva de ATM</button>
+    <button class="btn" onclick="window.location.href='/tarjetas'">DASHBOARD</button>
+    <button class="btn">Historial de ATMs</button>
+
+</body>
+</html>
+
+

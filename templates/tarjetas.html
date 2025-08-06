@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Dashboard de ATMs</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <style>
+        .contenedor-tarjetas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        .tarjeta {
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            padding: 15px;
+            width: 250px;
+            background-color: #f9f9f9;
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+            font-family: Arial, sans-serif;
+        }
+        .links-navegacion {
+            margin-top: 40px;
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+        .links-navegacion a {
+            display: inline-block;
+            margin: 8px 15px;
+            padding: 10px 20px;
+            background-color: #007BFF;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+        .links-navegacion a:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="text-align:center;">Dashboard de ATMs</h1>
+
+    <div class="contenedor-tarjetas">
+        {% for registro in registros %}
+        <div class="tarjeta">
+            <p><strong>ID:</strong> {{ registro[0] }}</p>
+            <p><strong>IP:</strong> {{ registro[1] }}</p>
+            <p><strong>Marca:</strong> {{ registro[2] }}</p>
+            <p><strong>Modelo:</strong> {{ registro[3] }}</p>
+            <p><strong>Software:</strong> {{ registro[4] }}</p>
+            <p><strong>Fecha hasta:</strong> {{ registro[5] }}</p>
+            <p><strong>Usuario Actual:</strong> {{ registro[6] }}</p>
+            <p><strong>Estado:</strong> {{ registro[7] }}</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="links-navegacion">
+        <a href="{{ url_for('index') }}">Volver al inicio</a>
+        <a href="{{ url_for('abm') }}">Volver a ABM de ATM</a>
+    </div>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>ABM de ATMs</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <h1 style="text-align:center;">ABM de ATMs</h1>
+
+    <!-- Formulario de alta y edición -->
+    <form id="formulario">
+        <label for="id">ID:</label>
+        <input type="text" id="id" name="id" required>
+
+        <label for="ip">IP:</label>
+        <input type="text" id="ip" name="ip" required>
+
+        <label for="marca">Marca:</label>
+        <input type="text" id="marca" name="marca" required>
+
+        <label for="modelo">Modelo:</label>
+        <input type="text" id="modelo" name="modelo" required>
+
+        <label for="software">Software:</label>
+        <input type="text" id="software" name="software" required>
+
+        <label for="fecha_hasta">Fecha hasta:</label>
+        <input type="date" id="fecha_hasta" name="fecha_hasta" required>
+
+        <label for="usuario_actual">Usuario Actual:</label>
+        <input type="text" id="usuario_actual" name="usuario_actual" required>
+
+        <button type="button" id="agregar">Agregar</button>
+        <button type="reset" id="limpiar">Limpiar</button>
+        <button type="button" id="guardar" disabled>Guardar</button>
+    </form>
+
+    <!-- Tabla de registros -->
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>IP</th>
+                <th>Marca</th>
+                <th>Modelo</th>
+                <th>Software</th>
+                <th>Fecha hasta</th>
+                <th>Usuario Actual</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="tabla-body">
+            {% for registro in registros %}
+            <tr>
+                <td>{{ registro[0] }}</td>
+                <td>{{ registro[1] }}</td>
+                <td>{{ registro[2] }}</td>
+                <td>{{ registro[3] }}</td>
+                <td>{{ registro[4] }}</td>
+                <td>{{ registro[5] }}</td>
+                <td>{{ registro[6] }}</td>
+                <td>{{ registro[7] }}</td>
+                <td>
+                    <button onclick="editarRegistro('{{ registro[0] }}')">Editar</button>
+                    <button onclick="eliminarRegistro('{{ registro[0] }}')">Eliminar</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Enlaces de navegación -->
+    <div class="links-navegacion" style="text-align:center; margin-top:30px;">
+        <a href="{{ url_for('tarjetas') }}">Ir a tarjetas</a><br>
+        <a href="{{ url_for('index') }}">Volver al inicio</a>
+    </div>
+
+    <script>
+        // Habilitar botón Guardar solo cuando se edita
+        let editando = false;
+
+        function editarRegistro(id) {
+            fetch('/editar_datos?id=' + id)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('id').value = data.id;
+                    document.getElementById('ip').value = data.ip;
+                    document.getElementById('marca').value = data.marca;
+                    document.getElementById('modelo').value = data.modelo;
+                    document.getElementById('software').value = data.software;
+                    document.getElementById('fecha_hasta').value = data.fecha_hasta;
+                    document.getElementById('usuario_actual').value = data.usuario_actual;
+
+                    document.getElementById('id').disabled = true;
+                    document.getElementById('guardar').disabled = false;
+                    editando = true;
+                });
+        }
+
+        function eliminarRegistro(id) {
+            if (confirm("¿Deseas eliminar este registro?")) {
+                fetch('/eliminar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id })
+                }).then(() => location.reload());
+            }
+        }
+
+        document.getElementById('agregar').addEventListener('click', () => {
+            if (!editando) {
+                const datos = {
+                    id: document.getElementById('id').value,
+                    ip: document.getElementById('ip').value,
+                    marca: document.getElementById('marca').value,
+                    modelo: document.getElementById('modelo').value,
+                    software: document.getElementById('software').value,
+                    fecha_hasta: document.getElementById('fecha_hasta').value,
+                    usuario_actual: document.getElementById('usuario_actual').value
+                };
+
+                fetch('/agregar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datos)
+                }).then(response => response.json())
+                  .then(() => location.reload());
+            }
+        });
+
+        document.getElementById('guardar').addEventListener('click', () => {
+            const datos = {
+                id: document.getElementById('id').value,
+                ip: document.getElementById('ip').value,
+                marca: document.getElementById('marca').value,
+                modelo: document.getElementById('modelo').value,
+                software: document.getElementById('software').value,
+                fecha_hasta: document.getElementById('fecha_hasta').value,
+                usuario_actual: document.getElementById('usuario_actual').value
+            };
+
+            fetch('/editar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datos)
+            }).then(() => location.reload());
+        });
+    </script>
+
+</body>
+</html>

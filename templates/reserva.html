@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulario</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        #mensajeError {
+            color: red;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Registro de Datos</h1>
+
+    <form id="formRegistro">
+        <label>ID:</label><input type="text" id="id"><br>
+        <label>IP:</label><input type="text" id="ip"><br>
+        <label>Marca:</label><input type="text" id="marca"><br>
+        <label>Modelo:</label><input type="text" id="modelo"><br>
+        <label>Software:</label><input type="text" id="software"><br>
+        <label>Fecha hasta:</label><input type="date" id="fecha_hasta"><br>
+        <label>Usuario Actual:</label><input type="text" id="usuario_actual"><br>
+
+        <button type="button" id="btnAgregar" disabled>Agregar</button>
+        <button type="button" id="btnLimpiar">Limpiar</button>
+        <button type="button" id="btnAceptar" disabled>Aceptar</button>
+        <p id="mensajeError"></p>
+    </form>
+
+    <h2>Registros</h2>
+    <table border="1" id="tablaRegistros">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>IP</th>
+                <th>Marca</th>
+                <th>Modelo</th>
+                <th>Software</th>
+                <th>Fecha hasta</th>
+                <th>Usuario Actual</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in registros %}
+            <tr>
+                <td>{{ r[0] }}</td>
+                <td>{{ r[1] }}</td>
+                <td>{{ r[2] }}</td>
+                <td>{{ r[3] }}</td>
+                <td>{{ r[4] }}</td>
+                <td>{{ r[5] }}</td>
+                <td>{{ r[6] }}</td>
+                <td>{{ r[7] }}</td>
+                <td>
+                    <button class="editar">Editar</button>
+                    <button class="eliminar">Eliminar</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <br><a href="{{ url_for('tarjetas') }}">Ir a tarjetas</a>
+
+    <script>
+        let modoEdicion = false;
+
+        const inputs = document.querySelectorAll("#formRegistro input");
+        const btnAgregar = document.getElementById("btnAgregar");
+        const btnAceptar = document.getElementById("btnAceptar");
+        const btnLimpiar = document.getElementById("btnLimpiar");
+        const mensajeError = document.getElementById("mensajeError");
+
+        function validarCampos() {
+            const completos = [...inputs].every(input => input.value.trim() !== "");
+            btnAgregar.disabled = !completos || modoEdicion;
+            btnAceptar.disabled = !completos || !modoEdicion;
+        }
+
+        inputs.forEach(input => input.addEventListener("input", validarCampos));
+
+        btnAgregar.addEventListener("click", () => {
+            const data = obtenerDatosFormulario();
+            fetch('/agregar', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            }).then(r => r.json()).then(res => {
+                if (res.success) {
+                    inputs.forEach(i => i.value = "");
+                    modoEdicion = false;
+                    validarCampos();
+                    mensajeError.style.display = "none";
+                    location.reload();
+                } else {
+                    mensajeError.textContent = res.error || "Error: no se pudo agregar el registro.";
+                    mensajeError.style.display = "block";
+                }
+            });
+        });
+
+        btnAceptar.addEventListener("click", () => {
+            const data = obtenerDatosFormulario();
+            fetch('/editar', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            }).then(r => r.json()).then(res => {
+                inputs.forEach(i => i.value = "");
+                modoEdicion = false;
+                validarCampos();
+                mensajeError.style.display = "none";
+                location.reload();
+            });
+        });
+
+        btnLimpiar.addEventListener("click", () => {
+            inputs.forEach(i => i.value = "");
+            modoEdicion = false;
+            validarCampos();
+            mensajeError.style.display = "none";
+        });
+
+        function obtenerDatosFormulario() {
+            return {
+                id: document.getElementById("id").value,
+                ip: document.getElementById("ip").value,
+                marca: document.getElementById("marca").value,
+                modelo: document.getElementById("modelo").value,
+                software: document.getElementById("software").value,
+                fecha_hasta: document.getElementById("fecha_hasta").value,
+                usuario_actual: document.getElementById("usuario_actual").value
+            };
+        }
+
+        document.querySelectorAll(".editar").forEach(btn => {
+            btn.addEventListener("click", e => {
+                const fila = e.target.closest("tr").children;
+                document.getElementById("id").value = fila[0].textContent;
+                document.getElementById("ip").value = fila[1].textContent;
+                document.getElementById("marca").value = fila[2].textContent;
+                document.getElementById("modelo").value = fila[3].textContent;
+                document.getElementById("software").value = fila[4].textContent;
+                document.getElementById("fecha_hasta").value = fila[5].textContent;
+                document.getElementById("usuario_actual").value = fila[6].textContent;
+                modoEdicion = true;
+                validarCampos();
+            });
+        });
+
+        document.querySelectorAll(".eliminar").forEach(btn => {
+            btn.addEventListener("click", e => {
+                if (confirm("¿Deseas eliminar este registro?")) {
+                    const id = e.target.closest("tr").children[0].textContent;
+                    fetch('/eliminar', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({id})
+                    }).then(r => r.json()).then(res => location.reload());
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
+
